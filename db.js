@@ -58,8 +58,20 @@ async function initDB() {
   `);
 
   await pool.query(`
+    CREATE TABLE IF NOT EXISTS users (
+      id SERIAL PRIMARY KEY,
+      name VARCHAR(120) NOT NULL,
+      email VARCHAR(150) UNIQUE NOT NULL,
+      phone VARCHAR(30) DEFAULT '',
+      password_hash TEXT NOT NULL,
+      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    );
+  `);
+
+  await pool.query(`
     CREATE TABLE IF NOT EXISTS orders (
       id SERIAL PRIMARY KEY,
+      user_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
       order_code VARCHAR(30) UNIQUE NOT NULL,
       items JSONB NOT NULL,
       subtotal NUMERIC(12, 2) NOT NULL,
@@ -81,6 +93,7 @@ async function initDB() {
     );
   `);
 
+  await pool.query(`ALTER TABLE orders ADD COLUMN IF NOT EXISTS user_id INTEGER REFERENCES users(id) ON DELETE SET NULL;`);
   await pool.query(`ALTER TABLE orders ALTER COLUMN subtotal TYPE NUMERIC(12, 2);`);
   await pool.query(`ALTER TABLE orders ALTER COLUMN discount TYPE NUMERIC(12, 2);`);
   await pool.query(`ALTER TABLE orders ALTER COLUMN total TYPE NUMERIC(12, 2);`);

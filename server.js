@@ -5,6 +5,9 @@ const crypto = require('crypto');
 const multer = require('multer');
 const Razorpay = require('razorpay');
 const cloudinary = require('cloudinary').v2;
+const session = require('express-session');
+const pgSession = require('connect-pg-simple')(session);
+const bcrypt = require('bcryptjs');
 const { pool, initDB } = require('./db');
 
 const app = express();
@@ -102,7 +105,38 @@ function computeOrderTotals(rowsById, items, promoCode, currency) {
 }
 
 app.use(express.json());
+
+if (process.env.NODE_ENV === 'production') {
+  app.set('trust proxy', 1);
+}
+
+app.use(
+  session({
+    store: new pgSession({
+      pool,
+      createTableIfMissing: true
+    }),
+    name: 'lilyblue.sid',
+    secret: process.env.SESSION_SECRET || 'dev-only-change-in-prod',
+    resave: false,
+    saveUninitialized: false,
+    cookie: {
+      httpOnly: true,
+      sameSite: 'lax',
+      secure: process.env.NODE_ENV === 'production',
+      maxAge: 1000 * 60 * 60 * 24 * 7
+    }
+  })
+);
+
 app.use(express.static(path.join(__dirname, 'public')));
+
+function requireAuth(req, res, next) {
+  if (!req.session || !req.session.userId) {
+    return res.status(401).json({ error: 'Please sign in or create an account before buying.' });
+  }
+  next();
+}
 
 function requireAdmin(req, res, next) {
   const configuredPassword = process.env.ADMIN_PASSWORD;
@@ -115,6 +149,101 @@ function requireAdmin(req, res, next) {
   }
   next();
 }
+
+// Auth: Create account
+app.post('/api/auth/register', async (req, res) => {
+  const name = String(req.body.name || '').trim();
+  const email = String(req.body.email || '').trim().toLowerCase();
+  const phone = String(req.body.phone || '').trim();
+  const password = String(req.body.password || '');
+
+  if (!name || !email || password.length < 6) {
+    return res.status(400).json({ error: 'Name, valid email, and password (min 6 chars) are required.' });
+  }
+
+  try {
+    const existing = await pool.query('SELECT id FROM users WHERE email = $1', [email]);
+    if (existing.rows.length > 0) {
+      return res.status(409).json({ error: 'An account with this email already exists.' });
+    }
+
+    const passwordHash = await bcrypt.hash(password, 10);
+    const { rows } = await pool.query(
+      `INSERT INTO users (name, email, phone, password_hash)
+       VALUES ($1, $2, $3, $4)
+       RETURNING id, name, email, phone`,
+      [name, email, phone, passwordHash]
+    );
+
+    req.session.userId = rows[0].id;
+    res.status(201).json({ user: rows[0] });
+  } catch (err) {
+    console.error('Register error:', err);
+    res.status(500).json({ error: 'Failed to create account.' });
+  }
+});
+
+// Auth: Sign in
+app.post('/api/auth/login', async (req, res) => {
+  const email = String(req.body.email || '').trim().toLowerCase();
+  const password = String(req.body.password || '');
+
+  if (!email || !password) {
+    return res.status(400).json({ error: 'Email and password are required.' });
+  }
+
+  try {
+    const { rows } = await pool.query(
+      'SELECT id, name, email, phone, password_hash FROM users WHERE email = $1',
+      [email]
+    );
+    if (rows.length === 0) {
+      return res.status(401).json({ error: 'Invalid email or password.' });
+    }
+
+    const ok = await bcrypt.compare(password, rows[0].password_hash);
+    if (!ok) {
+      return res.status(401).json({ error: 'Invalid email or password.' });
+    }
+
+    req.session.userId = rows[0].id;
+    res.json({
+      user: {
+        id: rows[0].id,
+        name: rows[0].name,
+        email: rows[0].email,
+        phone: rows[0].phone
+      }
+    });
+  } catch (err) {
+    console.error('Login error:', err);
+    res.status(500).json({ error: 'Failed to sign in.' });
+  }
+});
+
+// Auth: Sign out
+app.post('/api/auth/logout', (req, res) => {
+  req.session.destroy(() => {
+    res.clearCookie('lilyblue.sid');
+    res.json({ ok: true });
+  });
+});
+
+// Auth: Current user
+app.get('/api/auth/me', async (req, res) => {
+  if (!req.session || !req.session.userId) {
+    return res.json({ user: null });
+  }
+  try {
+    const { rows } = await pool.query(
+      'SELECT id, name, email, phone FROM users WHERE id = $1',
+      [req.session.userId]
+    );
+    res.json({ user: rows[0] || null });
+  } catch (err) {
+    res.status(500).json({ error: 'Failed to load session user.' });
+  }
+});
 
 // Public: Store configuration + Hero Banner photo URL
 app.get('/api/config', async (req, res) => {
@@ -171,8 +300,36 @@ app.get('/api/products', async (req, res) => {
   }
 });
 
-// Public: Create and save a customer order (supports COD & Online Demo Payment + shipping)
-app.post('/api/orders', async (req, res) => {
+// Auth: Orders for logged-in customer
+app.get('/api/orders/my', requireAuth, async (req, res) => {
+  try {
+    const result = await pool.query(
+      `SELECT
+         order_code AS "orderId", items, subtotal, discount, total,
+         COALESCE(currency, 'INR') AS currency, COALESCE(total_inr, total) AS "totalInr",
+         COALESCE(customer_name, '') AS "customerName",
+         COALESCE(customer_email, '') AS "customerEmail",
+         COALESCE(customer_phone, '') AS "customerPhone",
+         COALESCE(shipping_address, '') AS "shippingAddress",
+         COALESCE(payment_method, 'Cash on Delivery') AS "paymentMethod",
+         COALESCE(payment_status, 'COD Pending') AS "paymentStatus",
+         COALESCE(razorpay_payment_id, '') AS "paymentId",
+         COALESCE(estimated_delivery, '') AS "estimatedDelivery",
+         status, created_at AS "createdAt"
+       FROM orders
+       WHERE user_id = $1
+       ORDER BY created_at DESC`,
+      [req.session.userId]
+    );
+    res.json(result.rows);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Failed to load your orders.' });
+  }
+});
+
+// Protected: Create and save a customer order (COD & Demo Online)
+app.post('/api/orders', requireAuth, async (req, res) => {
   const { items, promoCode, currency, customer, paymentMethod } = req.body;
 
   if (!Array.isArray(items) || items.length === 0) {
@@ -212,11 +369,11 @@ app.post('/api/orders', async (req, res) => {
 
     const insertRes = await pool.query(
       `INSERT INTO orders (
-        order_code, items, subtotal, discount, total, currency, total_inr,
+        user_id, order_code, items, subtotal, discount, total, currency, total_inr,
         customer_name, customer_email, customer_phone, shipping_address,
         payment_method, payment_status, razorpay_payment_id, estimated_delivery, status
       )
-      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, 'Order Placed')
+      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, 'Order Placed')
       RETURNING
         order_code AS "orderId", items, subtotal, discount, total,
         currency, total_inr AS "totalInr",
@@ -226,7 +383,7 @@ app.post('/api/orders', async (req, res) => {
         razorpay_payment_id AS "paymentId", estimated_delivery AS "estimatedDelivery",
         status, created_at AS "createdAt"`,
       [
-        orderCode, JSON.stringify(calc.verifiedItems), calc.subtotal, calc.discount, calc.total,
+        req.session.userId, orderCode, JSON.stringify(calc.verifiedItems), calc.subtotal, calc.discount, calc.total,
         calc.selectedCurrency, calc.totalInr, custName, custEmail, custPhone, custAddress,
         cleanMethod, paymentStatus, paymentRef, estimatedDelivery
       ]
@@ -239,8 +396,8 @@ app.post('/api/orders', async (req, res) => {
   }
 });
 
-// Public: Create Razorpay Order for QR / UPI / Card Checkout
-app.post('/api/payment/razorpay/create', async (req, res) => {
+// Protected: Create Razorpay Order for QR / UPI / Card Checkout
+app.post('/api/payment/razorpay/create', requireAuth, async (req, res) => {
   if (!process.env.RAZORPAY_KEY_ID || !process.env.RAZORPAY_KEY_SECRET) {
     return res.status(500).json({ error: 'RAZORPAY_KEY_ID or RAZORPAY_KEY_SECRET is missing in .env.' });
   }
@@ -285,8 +442,8 @@ app.post('/api/payment/razorpay/create', async (req, res) => {
   }
 });
 
-// Public: Verify Razorpay Signature & Save Paid Order
-app.post('/api/payment/razorpay/verify', async (req, res) => {
+// Protected: Verify Razorpay Signature & Save Paid Order
+app.post('/api/payment/razorpay/verify', requireAuth, async (req, res) => {
   const {
     razorpay_order_id,
     razorpay_payment_id,
@@ -341,7 +498,7 @@ app.post('/api/payment/razorpay/verify', async (req, res) => {
 
     const insertRes = await pool.query(
       `INSERT INTO orders (
-        order_code, items, subtotal, discount, total, currency, total_inr,
+        user_id, order_code, items, subtotal, discount, total, currency, total_inr,
         customer_name, customer_email, customer_phone, shipping_address,
         payment_method, payment_status, razorpay_order_id, razorpay_payment_id, estimated_delivery, status
       )
@@ -355,7 +512,7 @@ app.post('/api/payment/razorpay/verify', async (req, res) => {
         razorpay_payment_id AS "paymentId", estimated_delivery AS "estimatedDelivery",
         status, created_at AS "createdAt"`,
       [
-        orderCode, JSON.stringify(calc.verifiedItems), calc.subtotal, calc.discount, calc.total,
+        req.session.userId, orderCode, JSON.stringify(calc.verifiedItems), calc.subtotal, calc.discount, calc.total,
         calc.selectedCurrency, calc.totalInr,
         custName, custEmail, custPhone, custAddress,
         razorpay_order_id, razorpay_payment_id, estimatedDelivery
