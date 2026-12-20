@@ -9,6 +9,47 @@
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
   <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+  <style>
+    .auth-modal {
+      max-width: 440px;
+      width: 92%;
+      padding: 1.75rem;
+      display: none;
+    }
+    .auth-modal.open {
+      display: block;
+    }
+    .auth-tabs {
+      display: flex;
+      gap: 0.5rem;
+      margin: 1rem 0 1.25rem;
+    }
+    .auth-tab {
+      flex: 1;
+      padding: 0.6rem;
+      border: 1px solid var(--border, #e5dfd5);
+      background: transparent;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.85rem;
+    }
+    .auth-tab.active {
+      background: var(--gold-dark, #8f681c);
+      color: #fff;
+      border-color: var(--gold-dark, #8f681c);
+    }
+    .auth-error {
+      color: #b91c1c;
+      font-size: 0.83rem;
+      min-height: 1.1rem;
+      margin-top: 0.4rem;
+    }
+    .auth-user-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+  </style>
 </head>
 <body>
   <div class="announcement">Complimentary Insured Shipping &bull; Use Code LILYBLUE10 for 10% Off</div>
@@ -33,6 +74,8 @@
           <input type="text" id="searchInput" placeholder="Search pieces..." autocomplete="off" />
           <div class="search-dropdown" id="searchDropdown"></div>
         </div>
+        <button class="icon-btn" id="openAuthBtn">Sign In</button>
+        <button class="icon-btn" id="logoutBtn" style="display:none;">Logout</button>
         <button class="icon-btn" id="openOrdersBtn">My Orders <span class="badge" id="ordersCount">0</span></button>
         <button class="icon-btn" id="openWishBtn">Wishlist <span class="badge" id="wishCount">0</span></button>
         <button class="icon-btn" id="openBagBtn">Bag <span class="badge" id="bagCount">0</span></button>
@@ -102,6 +145,41 @@
   </footer>
 
   <div class="overlay" id="overlay"></div>
+
+  <!-- Customer Sign In / Create Account Modal -->
+  <div class="modal auth-modal" id="authModal">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <h2 style="font-size:1.75rem;">LILYBLUE Account</h2>
+      <button class="close-btn" id="closeAuthBtn">&times;</button>
+    </div>
+    <p class="bag-item-sub" id="authGateNote" style="margin-top:0.25rem;">Sign in or create an account to continue to checkout.</p>
+
+    <div class="auth-tabs">
+      <button type="button" class="auth-tab active" data-auth-mode="login">Sign In</button>
+      <button type="button" class="auth-tab" data-auth-mode="register">Create Account</button>
+    </div>
+
+    <form id="authForm">
+      <div class="field-group" id="authNameGroup" style="display:none;">
+        <label>Full Name</label>
+        <input type="text" id="authName" placeholder="Your full name" />
+      </div>
+      <div class="field-group">
+        <label>Email</label>
+        <input type="email" id="authEmail" required placeholder="you@example.com" />
+      </div>
+      <div class="field-group" id="authPhoneGroup" style="display:none;">
+        <label>Phone Number</label>
+        <input type="tel" id="authPhone" placeholder="+91 98765 43210" />
+      </div>
+      <div class="field-group">
+        <label>Password (min 6 characters)</label>
+        <input type="password" id="authPassword" required minlength="6" placeholder="••••••••" />
+      </div>
+      <div class="auth-error" id="authError"></div>
+      <button type="submit" class="btn-primary" id="authSubmitBtn" style="width:100%; margin-top:0.6rem;">Sign In</button>
+    </form>
+  </div>
 
   <!-- Shopping Bag Drawer -->
   <aside class="drawer" id="bagDrawer">
@@ -195,6 +273,9 @@
     let customerOrders = [];
     let activeOrderTab = 'current';
     let lastConfirmedOrder = null;
+    let currentUser = null;
+    let authMode = 'login';
+    let pendingCheckoutAfterAuth = false;
 
     let state = {
       category: "All",
@@ -331,6 +412,57 @@
       }
     }
 
+    /* Auth Helpers */
+    function syncAuthUI() {
+      const openAuthBtn = document.getElementById("openAuthBtn");
+      const logoutBtn = document.getElementById("logoutBtn");
+      if (currentUser) {
+        openAuthBtn.textContent = currentUser.name.split(" ")[0];
+        openAuthBtn.title = currentUser.email;
+        logoutBtn.style.display = "";
+        if (!state.draftAddress.name) state.draftAddress.name = currentUser.name || "";
+        if (!state.draftAddress.email) state.draftAddress.email = currentUser.email || "";
+        if (!state.draftAddress.phone) state.draftAddress.phone = currentUser.phone || "";
+      } else {
+        openAuthBtn.textContent = "Sign In";
+        openAuthBtn.title = "Sign in or create an account";
+        logoutBtn.style.display = "none";
+      }
+    }
+
+    function setAuthMode(mode) {
+      authMode = mode === "register" ? "register" : "login";
+      const isReg = authMode === "register";
+      document.querySelectorAll(".auth-tab").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.authMode === authMode);
+      });
+      document.getElementById("authNameGroup").style.display = isReg ? "" : "none";
+      document.getElementById("authPhoneGroup").style.display = isReg ? "" : "none";
+      document.getElementById("authName").required = isReg;
+      document.getElementById("authSubmitBtn").textContent = isReg ? "Create Account" : "Sign In";
+      document.getElementById("authError").textContent = "";
+    }
+
+    function openAuthModal(mode = "login", gateMessage = "") {
+      closeAll();
+      setAuthMode(mode);
+      document.getElementById("authGateNote").textContent =
+        gateMessage || "Sign in or create an account to manage orders and checkout.";
+      document.getElementById("overlay").classList.add("open");
+      document.getElementById("authModal").classList.add("open");
+    }
+
+    async function checkAuthSession() {
+      try {
+        const res = await fetch("/api/auth/me");
+        if (res.ok) {
+          const data = await res.json();
+          currentUser = data.user || null;
+        }
+      } catch (_) {}
+      syncAuthUI();
+    }
+
     function renderSVG(shape, metal, size = 120) {
       const stroke = metal === "Rose Gold" ? "#C58376" : metal === "Sterling Silver" ? "#8E949E" : "#B5892E";
       const fillLight = metal === "Rose Gold" ? "#E8B7AE" : metal === "Sterling Silver" ? "#D5D9E0" : "#E5C675";
@@ -407,6 +539,7 @@
     async function initStore() {
       syncCurrencyButtons();
       grid.innerHTML = `<div class="empty-state">Loading collection...</div>`;
+      await checkAuthSession();
       try {
         const cfgRes = await fetch("/api/config").catch(() => null);
         if (cfgRes && cfgRes.ok) {
@@ -619,6 +752,7 @@
 
     function closeAll() {
       document.getElementById("overlay").classList.remove("open");
+      document.getElementById("authModal").classList.remove("open");
       document.getElementById("bagDrawer").classList.remove("open");
       document.getElementById("wishDrawer").classList.remove("open");
       document.getElementById("ordersDrawer").classList.remove("open");
@@ -631,6 +765,15 @@
       if (!state.bag.length && step !== 4) {
         return alert("Add at least one piece to your bag before checkout.");
       }
+      if (!currentUser && step !== 4) {
+        pendingCheckoutAfterAuth = true;
+        openAuthModal("login", "Please sign in or create an account before proceeding to checkout.");
+        return;
+      }
+      if (currentUser && !state.draftAddress.name) state.draftAddress.name = currentUser.name || "";
+      if (currentUser && !state.draftAddress.email) state.draftAddress.email = currentUser.email || "";
+      if (currentUser && !state.draftAddress.phone) state.draftAddress.phone = currentUser.phone || "";
+
       state.checkoutStep = step;
       closeAll();
       document.getElementById("overlay").classList.add("open");
@@ -831,6 +974,11 @@
     }
 
     async function submitOrder() {
+      if (!currentUser) {
+        pendingCheckoutAfterAuth = true;
+        openAuthModal("login", "Your session expired. Please sign in to complete your order.");
+        return;
+      }
       const btn = document.getElementById("placeOrderBtn");
       const errEl = document.getElementById("checkoutError");
       errEl.textContent = "";
@@ -856,6 +1004,11 @@
             body: JSON.stringify(payload)
           });
           const rzpData = await createRes.json();
+          if (createRes.status === 401) {
+            pendingCheckoutAfterAuth = true;
+            openAuthModal("login", "Please sign in before paying.");
+            return;
+          }
           if (!createRes.ok) throw new Error(rzpData.error || "Could not start Razorpay.");
 
           const rzp = new Razorpay({
@@ -918,6 +1071,11 @@
           body: JSON.stringify(payload)
         });
         const order = await res.json();
+        if (res.status === 401) {
+          pendingCheckoutAfterAuth = true;
+          openAuthModal("login", "Please sign in to place your order.");
+          return;
+        }
         if (!res.ok) throw new Error(order.error || "Order placement failed.");
 
         lastConfirmedOrder = order;
@@ -940,6 +1098,17 @@
 
     /* Customer Orders & 5-Stage Tracking */
     async function fetchCustomerOrders(query = "") {
+      if (!query.trim() && currentUser) {
+        try {
+          const res = await fetch("/api/orders/my");
+          if (res.ok) {
+            customerOrders = await res.json();
+            renderCustomerOrders();
+            return;
+          }
+        } catch (_) {}
+      }
+
       const codes = loadTrackedOrderCodes();
       const params = new URLSearchParams();
       if (query.trim()) params.set("q", query.trim());
@@ -992,6 +1161,72 @@
       }).join("");
     }
 
+    /* Event Listeners */
+    document.querySelectorAll(".auth-tab").forEach(btn => {
+      btn.addEventListener("click", () => setAuthMode(btn.dataset.authMode));
+    });
+
+    document.getElementById("openAuthBtn").onclick = () => {
+      if (currentUser) {
+        openDrawer("ordersDrawer");
+        fetchCustomerOrders();
+      } else {
+        openAuthModal("login");
+      }
+    };
+
+    document.getElementById("logoutBtn").onclick = async () => {
+      await fetch("/api/auth/logout", { method: "POST" }).catch(() => {});
+      currentUser = null;
+      customerOrders = [];
+      syncAuthUI();
+      renderCustomerOrders();
+    };
+
+    document.getElementById("authForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const errEl = document.getElementById("authError");
+      const btn = document.getElementById("authSubmitBtn");
+      errEl.textContent = "";
+      btn.disabled = true;
+
+      const endpoint = authMode === "register" ? "/api/auth/register" : "/api/auth/login";
+      const payload = {
+        email: document.getElementById("authEmail").value.trim(),
+        password: document.getElementById("authPassword").value
+      };
+      if (authMode === "register") {
+        payload.name = document.getElementById("authName").value.trim();
+        payload.phone = document.getElementById("authPhone").value.trim();
+      }
+
+      try {
+        const res = await fetch(endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Authentication failed.");
+
+        currentUser = data.user;
+        syncAuthUI();
+        document.getElementById("authPassword").value = "";
+        await fetchCustomerOrders();
+
+        const shouldResumeCheckout = pendingCheckoutAfterAuth && state.bag.length > 0;
+        pendingCheckoutAfterAuth = false;
+        closeAll();
+        if (shouldResumeCheckout) {
+          openCheckout(2);
+        }
+      } catch (err) {
+        errEl.textContent = err.message;
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
     document.querySelectorAll("#currencyToggle .curr-btn").forEach(btn => btn.addEventListener("click", () => setCurrency(btn.dataset.curr)));
     document.querySelectorAll("#catNav button").forEach(btn => {
       btn.addEventListener("click", () => {
@@ -1023,6 +1258,7 @@
     document.getElementById("openBagBtn").onclick = () => openDrawer("bagDrawer");
     document.getElementById("openWishBtn").onclick = () => openDrawer("wishDrawer");
     document.getElementById("openOrdersBtn").onclick = () => { openDrawer("ordersDrawer"); fetchCustomerOrders(); };
+    document.getElementById("closeAuthBtn").onclick = closeAll;
     document.getElementById("closeBagBtn").onclick = closeAll;
     document.getElementById("closeWishBtn").onclick = closeAll;
     document.getElementById("closeOrdersBtn").onclick = closeAll;
