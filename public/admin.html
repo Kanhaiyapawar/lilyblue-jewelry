@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LILYBLUE — Admin Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #FAF8F5;
+      --surface: #F3EFEA;
+      --text: #1C1917;
+      --muted: #6B635B;
+      --gold: #B5892E;
+      --border: #E2DBD1;
+      --white: #FFFFFF;
+      --danger: #B91C1C;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Plus Jakarta Sans', sans-serif; background: var(--bg); color: var(--text); padding-bottom: 4rem; }
+    h1, h2, h3 { font-family: 'Cormorant Garamond', serif; font-weight: 600; }
+
+    header {
+      background: var(--white);
+      border-bottom: 1px solid var(--border);
+      padding: 1rem 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .brand { font-family: 'Cormorant Garamond', serif; font-size: 1.5rem; letter-spacing: 0.16em; font-weight: 600; }
+    .top-links { display: flex; gap: 0.75rem; align-items: center; }
+
+    .btn {
+      background: var(--text);
+      color: var(--white);
+      border: none;
+      padding: 0.55rem 1.15rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .btn:hover { background: var(--gold); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-outline { background: transparent; color: var(--text); border: 1px solid var(--border); }
+    .btn-outline:hover { border-color: var(--text); background: var(--surface); }
+    .btn-small {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 0.35rem 0.7rem;
+      border-radius: 8px;
+      font-size: 0.74rem;
+      cursor: pointer;
+    }
+    .btn-small:hover { border-color: var(--gold); color: var(--gold); }
+    .btn-danger {
+      background: transparent;
+      color: var(--danger);
+      border: 1px solid #F3C6C6;
+      padding: 0.35rem 0.7rem;
+      border-radius: 8px;
+      font-size: 0.74rem;
+      cursor: pointer;
+    }
+    .btn-danger:hover { background: var(--danger); color: var(--white); }
+
+    .container { max-width: 1200px; margin: 2rem auto; padding: 0 1.5rem; }
+
+    .login-card {
+      max-width: 400px;
+      margin: 5rem auto;
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 2rem;
+      text-align: center;
+    }
+    .login-card input {
+      width: 100%;
+      padding: 0.7rem 0.9rem;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin: 1rem 0;
+      font-size: 0.9rem;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+    .stat-box { background: var(--white); border: 1px solid var(--border); border-radius: 14px; padding: 1.25rem; }
+    .stat-label { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+    .stat-value { font-size: 1.75rem; font-weight: 600; margin-top: 0.25rem; }
+
+    .layout { display: grid; grid-template-columns: 380px 1fr; gap: 1.75rem; align-items: start; }
+    .panel { background: var(--white); border: 1px solid var(--border); border-radius: 16px; padding: 1.5rem; margin-bottom: 1.75rem; }
+    .panel h2 { font-size: 1.55rem; margin-bottom: 1rem; }
+
+    .field { margin-bottom: 0.85rem; }
+    .field label { display: block; font-size: 0.78rem; font-weight: 600; margin-bottom: 0.3rem; color: var(--muted); }
+    .field input, .field select, .field textarea {
+      width: 100%;
+      padding: 0.55rem 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font: inherit;
+      font-size: 0.86rem;
+      background: var(--bg);
+    }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+
+    .photo-preview {
+      width: 100%;
+      height: 150px;
+      object-fit: cover;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      margin-top: 0.5rem;
+      display: none;
+    }
+
+    .list-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      padding: 0.9rem 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .list-item:last-child { border-bottom: none; }
+    .list-left { display: flex; align-items: center; gap: 0.85rem; }
+    .admin-thumb {
+      width: 50px;
+      height: 50px;
+      border-radius: 10px;
+      object-fit: cover;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.68rem;
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+    .item-actions { display: flex; gap: 0.4rem; flex-wrap: wrap; justify-content: flex-end; flex-shrink: 0; }
+    .item-title { font-weight: 600; font-size: 0.92rem; }
+    .item-meta { font-size: 0.78rem; color: var(--muted); }
+
+    .order-card { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 1rem; margin-bottom: 0.85rem; }
+    .order-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.5rem; }
+    .status-select { padding: 0.3rem 0.65rem; border-radius: 999px; border: 1px solid var(--border); background: var(--white); font-size: 0.78rem; font-weight: 600; }
+    .shipping-box {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.55rem 0.75rem;
+      margin: 0.45rem 0;
+      font-size: 0.78rem;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+    .error-text { color: var(--danger); font-size: 0.82rem; margin-top: 0.5rem; }
+
+    @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">LILYBLUE &bull; ADMIN</div>
+    <div class="top-links">
+      <a href="/" class="btn btn-outline">View Storefront</a>
+      <button id="logoutBtn" class="btn" style="display:none;">Lock Panel</button>
+    </div>
+  </header>
+
+  <div class="login-card" id="loginCard">
+    <h2 style="font-size:1.8rem;">Owner Access</h2>
+    <p style="font-size:0.85rem; color:var(--muted); margin-top:0.3rem;">Enter your ADMIN_PASSWORD from .env</p>
+    <input type="password" id="passwordInput" placeholder="Admin password" />
+    <button class="btn" id="loginBtn" style="width:100%;">Unlock Dashboard</button>
+    <div class="error-text" id="loginError"></div>
+  </div>
+
+  <div class="container" id="dashboard" style="display:none;">
+    <div class="stats">
+      <div class="stat-box">
+        <div class="stat-label">Live Products</div>
+        <div class="stat-value" id="statProducts">0</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Total Orders</div>
+        <div class="stat-value" id="statOrders">0</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Total Revenue (INR)</div>
+        <div class="stat-value" id="statRevenue">&#8377;0</div>
+      </div>
+    </div>
+
+    <div class="layout">
+      <div>
+        <section class="panel">
+          <h2>Hero Banner Photo</h2>
+          <div class="field">
+            <label>Upload Model Photo (Cloudinary)</label>
+            <input type="file" id="heroFileInput" accept="image/*" />
+          </div>
+          <button type="button" id="uploadHeroBtn" class="btn" style="width:100%;">Update Hero Banner</button>
+          <div class="error-text" id="heroMsg"></div>
+        </section>
+
+        <section class="panel">
+          <h2>Add New Jewelry</h2>
+          <form id="productForm">
+            <div class="field">
+              <label>Piece Name</label>
+              <input type="text" id="pName" placeholder="e.g. Royal Kundan Choker" required />
+            </div>
+            <div class="field">
+              <label>Upload Real Jewelry Photo (JPG/PNG/WEBP, max 5MB)</label>
+              <input type="file" id="pPhotoFile" accept="image/*" />
+              <img id="photoPreview" class="photo-preview" alt="Preview" />
+            </div>
+            <div class="field">
+              <label>Or Paste Direct Image URL (Optional)</label>
+              <input type="url" id="pImageUrl" placeholder="https://..." />
+            </div>
+            <div class="row-2">
+              <div class="field">
+                <label>Category</label>
+                <select id="pCategory">
+                  <option>Rings</option>
+                  <option>Necklaces</option>
+                  <option>Earrings</option>
+                  <option>Bracelets</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Metal</label>
+                <select id="pMetal">
+                  <option>18k Gold</option>
+                  <option>Rose Gold</option>
+                  <option>Sterling Silver</option>
+                </select>
+              </div>
+            </div>
+            <div class="row-2">
+              <div class="field">
+                <label>Price in INR (&#8377;)</label>
+                <input type="number" id="pPrice" min="1" placeholder="45000" required />
+              </div>
+              <div class="field">
+                <label>Badge Tag (Optional)</label>
+                <input type="text" id="pTag" placeholder="New, Bestseller..." />
+              </div>
+            </div>
+            <div class="row-2">
+              <div class="field">
+                <label>Sizes (Comma Separated)</label>
+                <input type="text" id="pSizes" value="6, 7, 8" required />
+              </div>
+              <div class="field">
+                <label>Fallback Icon Style</label>
+                <select id="pShape">
+                  <option value="ring-diamond">Solitaire Ring</option>
+                  <option value="signet">Signet Ring</option>
+                  <option value="necklace">Diamond Necklace</option>
+                  <option value="emerald">Emerald Pendant</option>
+                  <option value="earrings">Pearl Drops</option>
+                  <option value="hoops">Dome Hoops</option>
+                  <option value="bracelet">Tennis Bracelet</option>
+                  <option value="cuff">Open Cuff</option>
+                </select>
+              </div>
+            </div>
+            <div class="field">
+              <label>Description</label>
+              <textarea id="pDesc" rows="3" placeholder="Craftsmanship details, karat weight, gemstone specs..." required></textarea>
+            </div>
+            <button type="submit" id="publishBtn" class="btn" style="width:100%;">Publish to Storefront</button>
+            <div class="error-text" id="formMsg"></div>
+          </form>
+        </section>
+      </div>
+
+      <div>
+        <section class="panel">
+          <h2>Customer Orders</h2>
+          <div id="ordersList">Loading orders...</div>
+        </section>
+
+        <section class="panel">
+          <h2>Catalog Inventory</h2>
+          <input type="file" id="replacePhotoInput" accept="image/*" style="display:none;" />
+          <div id="productsList">Loading products...</div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let adminPassword = sessionStorage.getItem('lilyblue_admin_pw') || sessionStorage.getItem('aurelia_admin_pw') || '';
+    let replacingProductId = null;
+    let usdToInr = 92.4;
+
+    function esc(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function formatMoney(amount, currency = 'INR') {
+      if (currency === 'USD') {
+        return '$' + Number(amount).toLocaleString('en-US', {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2
+        });
+      }
+      return '₹' + Math.round(Number(amount)).toLocaleString('en-IN');
+    }
+
+    async function uploadImageFile(file) {
+      const formData = new FormData();
+      formData.append('photo', file);
+      const res = await fetch('/api/admin/upload', {
+        method: 'POST',
+        headers: { 'x-admin-password': adminPassword },
+        body: formData
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Upload failed.');
+      return data.imageUrl;
+    }
+
+    async function verifyAndLoad(pw) {
+      const res = await fetch('/api/admin/orders', {
+        headers: { 'x-admin-password': pw }
+      });
+
+      if (!res.ok) {
+        sessionStorage.removeItem('lilyblue_admin_pw');
+        document.getElementById('loginError').textContent = 'Incorrect password or ADMIN_PASSWORD not set in .env.';
+        return;
+      }
+
+      adminPassword = pw;
+      sessionStorage.setItem('lilyblue_admin_pw', pw);
+      document.getElementById('loginCard').style.display = 'none';
+      document.getElementById('dashboard').style.display = 'block';
+      document.getElementById('logoutBtn').style.display = 'inline-block';
+
+      try {
+        const cfgRes = await fetch('/api/config');
+        if (cfgRes.ok) {
+          const cfg = await cfgRes.json();
+          if (cfg.usdToInr) usdToInr = Number(cfg.usdToInr);
+        }
+      } catch (_) {}
+
+      const orders = await res.json();
+      renderOrders(orders);
+      await loadProducts();
+    }
+
+    async function loadProducts() {
+      const res = await fetch('/api/products');
+      const products = await res.json();
+      document.getElementById('statProducts').textContent = products.length;
+
+      const el = document.getElementById('productsList');
+      if (!products.length) {
+        el.innerHTML = '<p class="item-meta">No products in catalog yet.</p>';
+        return;
+      }
+
+      el.innerHTML = products.map(p => {
+        const usdApprox = (Number(p.price) / usdToInr).toFixed(2);
+        return `
+          <div class="list-item">
+            <div class="list-left">
+              ${p.imageUrl && /^https?:\/\//i.test(p.imageUrl)
+                ? `<img src="${esc(p.imageUrl)}" class="admin-thumb" alt="${esc(p.name)}" />`
+                : `<div class="admin-thumb">SVG</div>`}
+              <div>
+                <div class="item-title">${esc(p.name)} &mdash; ${formatMoney(p.price, 'INR')} <span class="item-meta">($${usdApprox})</span></div>
+                <div class="item-meta">${esc(p.metal)} &bull; ${esc(p.category)} &bull; Sizes: ${esc((p.sizes || []).join(', '))}</div>
+              </div>
+            </div>
+            <div class="item-actions">
+              <button class="btn-small" onclick="editPrice(${p.id}, ${Number(p.price)})">Edit Price</button>
+              <button class="btn-small" onclick="triggerPhotoReplace(${p.id})">${p.imageUrl ? 'Change Photo' : 'Upload Photo'}</button>
+              <button class="btn-danger" onclick="deleteProduct(${p.id})">Delete</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function editPrice(productId, currentPrice) {
+      const input = prompt('Enter new price in Indian Rupees (₹):', currentPrice);
+      if (input === null) return;
+      const newPrice = parseInt(input, 10);
+      if (isNaN(newPrice) || newPrice <= 0) {
+        return alert('Please enter a valid positive number.');
+      }
+
+      const res = await fetch(`/api/admin/products/${productId}/price`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-admin-password': adminPassword
+        },
+        body: JSON.stringify({ price: newPrice })
+      });
+      if (res.ok) await loadProducts();
+      else alert('Could not update price.');
+    }
+
+    function triggerPhotoReplace(productId) {
+      replacingProductId = productId;
+      const input = document.getElementById('replacePhotoInput');
+      input.value = '';
+      input.click();
+    }
+
+    document.getElementById('replacePhotoInput').addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      if (!file || !replacingProductId) return;
+
+      try {
+        const imageUrl = await uploadImageFile(file);
+        const res = await fetch(`/api/admin/products/${replacingProductId}/image`, {
+          method: 'PATCH',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-admin-password': adminPassword
+          },
+          body: JSON.stringify({ imageUrl })
+        });
+        if (!res.ok) {
+          const data = await res.json();
+          throw new Error(data.error || 'Could not save photo.');
+        }
+        await loadProducts();
+      } catch (err) {
+        alert(err.message);
+      } finally {
+        replacingProductId = null;
+      }
+    });
+
+    function renderOrders(orders) {
+      document.getElementById('statOrders').textContent = orders.length;
+      const revenueInr = orders
+        .filter(o => o.status !== 'Cancelled')
+        .reduce((sum, o) => sum + Number(o.totalInr || o.total || 0), 0);
+      document.getElementById('statRevenue').textContent = formatMoney(revenueInr, 'INR');
+
+      const el = document.getElementById('ordersList');
+      if (!orders.length) {
+        el.innerHTML = '<p class="item-meta">No customer orders yet.</p>';
+        return;
+      }
+
+      const statuses = ['Order Placed', 'Processing', 'Shipped', 'Out for Delivery', 'Delivered', 'Cancelled'];
+      el.innerHTML = orders.map(o => {
+        const curr = o.currency || 'INR';
+        return `
+          <div class="order-card">
+            <div class="order-head">
+              <div>
+                <strong>${esc(o.orderId)}</strong>
+                <span class="item-meta"> &bull; ${esc(o.paymentMethod || '')} (${esc(o.paymentStatus || '')})</span>
+                <span class="item-meta"> &bull; ${new Date(o.createdAt).toLocaleString()}</span>
+              </div>
+              <select class="status-select" onchange="updateStatus('${esc(o.orderId)}', this.value)">
+                ${statuses.map(s => `<option value="${s}" ${o.status === s ? 'selected' : ''}>${s}</option>`).join('')}
+              </select>
+            </div>
+            <div class="item-meta" style="margin-bottom:0.4rem;">
+              ${(o.items || []).map(i => `${i.qty}x ${esc(i.name)} (${esc(i.size)})`).join(', ')}
+            </div>
+            ${o.customerName ? `
+              <div class="shipping-box">
+                <strong>${esc(o.customerName)}</strong> &bull; ${esc(o.customerPhone)} &bull; ${esc(o.customerEmail)}<br/>
+                ${esc(o.shippingAddress)}
+                ${o.estimatedDelivery ? `<br/>Est. Delivery: <strong>${esc(o.estimatedDelivery)}</strong>` : ''}
+              </div>
+            ` : ''}
+            <div style="font-weight:600; font-size:0.9rem;">
+              Total: ${formatMoney(o.total, curr)} (${esc(curr)})
+              ${Number(o.discount) > 0 ? `<span class="item-meta"> &bull; Saved ${formatMoney(o.discount, curr)}</span>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function deleteProduct(id) {
+      if (!confirm('Remove this piece from your storefront?')) return;
+      const res = await fetch(`/api/admin/products/${id}`, {
+        method: 'DELETE',
+        headers: { 'x-admin-password': adminPassword }
+      });
+      if (res.ok) await loadProducts();
+    }
+
+    async function updateStatus(orderCode, status) {
+      await fetch(`/api/admin/orders/${encodeURIComponent(orderCode)}`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-admin-password': adminPassword
+        },
+        body: JSON.stringify({ status })
+      });
+    }
+
+    document.getElementById('uploadHeroBtn').onclick = async () => {
+      const input = document.getElementById('heroFileInput');
+      const msg = document.getElementById('heroMsg');
+      const btn = document.getElementById('uploadHeroBtn');
+      msg.textContent = '';
+      if (!input.files.length) {
+        msg.textContent = 'Select an image file first.';
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Uploading Hero Photo...';
+      try {
+        const imageUrl = await uploadImageFile(input.files[0]);
+        const res = await fetch('/api/admin/hero-image', {
+          method: 'PATCH',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-admin-password': adminPassword
+          },
+          body: JSON.stringify({ imageUrl })
+        });
+        if (!res.ok) throw new Error('Could not save hero image.');
+        input.value = '';
+        alert('Hero banner photo updated on LILYBLUE storefront!');
+      } catch (err) {
+        msg.textContent = err.message;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Update Hero Banner';
+      }
+    };
+
+    document.getElementById('pPhotoFile').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      const preview = document.getElementById('photoPreview');
+      if (file) {
+        preview.src = URL.createObjectURL(file);
+        preview.style.display = 'block';
+      } else {
+        preview.style.display = 'none';
+      }
+    });
+
+    document.getElementById('productForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const msg = document.getElementById('formMsg');
+      const btn = document.getElementById('publishBtn');
+      msg.textContent = '';
+      btn.disabled = true;
+      btn.textContent = 'Uploading & Publishing...';
+
+      try {
+        let finalImageUrl = document.getElementById('pImageUrl').value.trim();
+        const fileInput = document.getElementById('pPhotoFile');
+
+        if (fileInput.files.length > 0) {
+          finalImageUrl = await uploadImageFile(fileInput.files[0]);
+        }
+
+        const payload = {
+          name: document.getElementById('pName').value,
+          category: document.getElementById('pCategory').value,
+          metal: document.getElementById('pMetal').value,
+          price: document.getElementById('pPrice').value,
+          tag: document.getElementById('pTag').value,
+          sizes: document.getElementById('pSizes').value,
+          shape: document.getElementById('pShape').value,
+          desc: document.getElementById('pDesc').value,
+          imageUrl: finalImageUrl
+        };
+
+        const res = await fetch('/api/admin/products', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-admin-password': adminPassword
+          },
+          body: JSON.stringify(payload)
+        });
+
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Could not add product.');
+
+        e.target.reset();
+        document.getElementById('photoPreview').style.display = 'none';
+        await loadProducts();
+      } catch (err) {
+        msg.textContent = err.message;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Publish to Storefront';
+      }
+    });
+
+    document.getElementById('loginBtn').onclick = () => {
+      verifyAndLoad(document.getElementById('passwordInput').value);
+    };
+
+    document.getElementById('passwordInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') verifyAndLoad(e.target.value);
+    });
+
+    document.getElementById('logoutBtn').onclick = () => {
+      sessionStorage.removeItem('lilyblue_admin_pw');
+      sessionStorage.removeItem('aurelia_admin_pw');
+      location.reload();
+    };
+
+    if (adminPassword) verifyAndLoad(adminPassword);
+  </script>
+</body>
+</html>

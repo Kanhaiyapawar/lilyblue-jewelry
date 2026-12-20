@@ -1,0 +1,1065 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LILYBLUE — Fine Jewelry</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+</head>
+<body>
+  <div class="announcement">Complimentary Insured Shipping &bull; Use Code LILYBLUE10 for 10% Off</div>
+
+  <header>
+    <div class="nav-wrap">
+      <a href="#" class="brand">LILYBLUE</a>
+      <nav class="nav-links" id="catNav">
+        <button class="active" data-cat="All">All Pieces</button>
+        <button data-cat="Rings">Rings</button>
+        <button data-cat="Necklaces">Necklaces</button>
+        <button data-cat="Earrings">Earrings</button>
+        <button data-cat="Bracelets">Bracelets</button>
+        <a href="#customer-care">Customer Care</a>
+      </nav>
+      <div class="nav-actions">
+        <div class="currency-toggle" id="currencyToggle" role="group" aria-label="Select currency">
+          <button type="button" class="curr-btn active" data-curr="INR">&#8377; INR</button>
+          <button type="button" class="curr-btn" data-curr="USD">$ USD</button>
+        </div>
+        <div class="search-box">
+          <input type="text" id="searchInput" placeholder="Search pieces..." autocomplete="off" />
+          <div class="search-dropdown" id="searchDropdown"></div>
+        </div>
+        <button class="icon-btn" id="openOrdersBtn">My Orders <span class="badge" id="ordersCount">0</span></button>
+        <button class="icon-btn" id="openWishBtn">Wishlist <span class="badge" id="wishCount">0</span></button>
+        <button class="icon-btn" id="openBagBtn">Bag <span class="badge" id="bagCount">0</span></button>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="hero-card">
+      <div>
+        <div class="eyebrow">Atelier Collection &bull; 18k Recycled Gold</div>
+        <h1>Sculpted Light for Everyday Heirloom Moments</h1>
+        <p>Hand-finished fine jewelry crafted with conflict-free diamonds, luminous freshwater pearls, and solid 18k gold.</p>
+        <button class="btn-primary" onclick="document.getElementById('catalog').scrollIntoView({behavior:'smooth'})">Explore Collection</button>
+      </div>
+      <div class="hero-art" id="heroArt">
+        <img src="/hero-model.png" alt="LILYBLUE Fine Jewelry Collection" class="hero-photo" id="heroPhotoImg" />
+      </div>
+    </div>
+  </section>
+
+  <main class="catalog" id="catalog">
+    <div class="toolbar">
+      <div class="filter-group" id="metalFilters">
+        <button class="chip active" data-metal="All">All Metals</button>
+        <button class="chip" data-metal="18k Gold">18k Gold</button>
+        <button class="chip" data-metal="Rose Gold">Rose Gold</button>
+        <button class="chip" data-metal="Sterling Silver">Sterling Silver</button>
+      </div>
+      <select class="sort-select" id="sortSelect">
+        <option value="featured">Sort: Featured</option>
+        <option value="low">Price: Low to High</option>
+        <option value="high">Price: High to Low</option>
+      </select>
+    </div>
+
+    <div class="grid" id="productGrid"></div>
+  </main>
+
+  <section class="support-section" id="customer-care">
+    <div class="support-card">
+      <div class="eyebrow">Concierge &amp; Support</div>
+      <h2 style="font-size:2rem;">Customer Care &amp; Contact Us</h2>
+      <p style="color:var(--muted); font-size:0.9rem; margin-top:0.35rem;">Need help with ring sizing, insured delivery, or tracking your LILYBLUE order?</p>
+      <div class="support-grid">
+        <div class="support-box">
+          <div class="support-label">Contact Number</div>
+          <div class="support-value">+91 6264876161</div>
+          <div class="support-sub">Mon–Sat, 10:00 AM – 7:00 PM IST</div>
+        </div>
+        <div class="support-box">
+          <div class="support-label">Gmail Support</div>
+          <div class="support-value">pawarkanhaiya1904@gmail.com</div>
+          <div class="support-sub">Replies within 24 business hours</div>
+        </div>
+        <div class="support-box">
+          <div class="support-label">Business Address</div>
+          <div class="support-value">H.No. 123, Street Name, Bhopal, Madhya Pradesh, India</div>
+          <div class="support-sub">Bhopal, Madhya Pradesh, 420001, India</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    &copy; 2026 LILYBLUE Fine Jewelry. Hallmarked 18k Gold &amp; Certified Gemstones.
+  </footer>
+
+  <div class="overlay" id="overlay"></div>
+
+  <!-- Shopping Bag Drawer -->
+  <aside class="drawer" id="bagDrawer">
+    <div class="drawer-head">
+      <h3 style="font-size:1.45rem;">Shopping Bag</h3>
+      <button class="close-btn" id="closeBagBtn">&times;</button>
+    </div>
+    <div class="drawer-body" id="bagItems"></div>
+    <div class="drawer-foot">
+      <div class="promo-row">
+        <input type="text" id="promoInput" placeholder="Promo code (try LILYBLUE10)" />
+        <button class="btn-add" id="applyPromoBtn">Apply</button>
+      </div>
+      <div class="summary-line"><span>Subtotal</span><span id="subtotalText">&#8377;0</span></div>
+      <div class="summary-line" id="discountRow" style="display:none; color:#2E7D32;"><span>Discount (10%)</span><span id="discountText">-&#8377;0</span></div>
+      <div class="summary-line"><span>Insured Courier</span><span>Complimentary</span></div>
+      <div class="summary-total"><span>Total</span><span id="totalText">&#8377;0</span></div>
+      <button class="btn-primary" id="startCheckoutBtn" style="width:100%; margin-top:1rem;">Continue to Checkout</button>
+    </div>
+  </aside>
+
+  <!-- Wishlist Drawer -->
+  <aside class="drawer" id="wishDrawer">
+    <div class="drawer-head">
+      <h3 style="font-size:1.45rem;">Saved Wishlist</h3>
+      <button class="close-btn" id="closeWishBtn">&times;</button>
+    </div>
+    <div class="drawer-body" id="wishItems"></div>
+  </aside>
+
+  <!-- Customer Orders & Live Tracking Drawer -->
+  <aside class="drawer" id="ordersDrawer">
+    <div class="drawer-head">
+      <h3 style="font-size:1.45rem;">My Orders &amp; Tracking</h3>
+      <button class="close-btn" id="closeOrdersBtn">&times;</button>
+    </div>
+    <div class="drawer-body">
+      <div class="promo-row" style="margin-bottom:0.25rem;">
+        <input type="text" id="trackQueryInput" placeholder="Order ID (LB-...), Email or Phone" />
+        <button class="btn-add" id="trackSearchBtn">Track</button>
+      </div>
+      <div class="order-tabs">
+        <button class="chip active" data-otab="current">Current Orders</button>
+        <button class="chip" data-otab="previous">Previous Orders</button>
+      </div>
+      <div id="ordersDrawerList">Loading orders...</div>
+    </div>
+  </aside>
+
+  <!-- Quick View Modal -->
+  <div class="modal" id="quickModal">
+    <div class="modal-art" id="modalArt"></div>
+    <div>
+      <div style="display:flex; justify-content:space-between; align-items:start;">
+        <span class="card-meta" id="modalMeta"></span>
+        <button class="close-btn" id="closeModalBtn">&times;</button>
+      </div>
+      <h2 id="modalTitle" style="font-size:1.8rem; margin:0.25rem 0;"></h2>
+      <div class="price" id="modalPrice" style="font-size:1.2rem; color:var(--gold-dark);"></div>
+      <p id="modalDesc" style="font-size:0.88rem; color:var(--muted); margin-top:0.75rem;"></p>
+      <div style="margin-top:1rem; font-size:0.8rem; font-weight:600;">Select Size / Length:</div>
+      <div class="size-options" id="modalSizes"></div>
+      <button class="btn-primary" id="modalAddBtn" style="width:100%;">Add to Shopping Bag</button>
+    </div>
+  </div>
+
+  <!-- Step-by-Step Checkout Modal -->
+  <div class="modal checkout-modal" id="checkoutModal">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <h2 style="font-size:1.85rem;">LILYBLUE Checkout</h2>
+      <button class="close-btn" id="closeCheckoutBtn">&times;</button>
+    </div>
+
+    <div class="stepper" id="checkoutStepper">
+      <div class="step-pill active" data-step="1">1. Cart</div>
+      <div class="step-pill" data-step="2">2. Address</div>
+      <div class="step-pill" data-step="3">3. Review &amp; Pay</div>
+      <div class="step-pill" data-step="4">4. Confirmed</div>
+    </div>
+
+    <div id="checkoutStepBody"></div>
+  </div>
+
+  <script>
+    const TRACK_STAGES = ['Order Placed', 'Processing', 'Shipped', 'Out for Delivery', 'Delivered'];
+    const ADDRESS_KEY = 'lilyblue_saved_addresses_v1';
+    const ORDER_CODES_KEY = 'lilyblue_order_codes_v1';
+
+    let PRODUCTS = [];
+    let catalogError = "";
+    let customerOrders = [];
+    let activeOrderTab = 'current';
+    let lastConfirmedOrder = null;
+
+    let state = {
+      category: "All",
+      metal: "All",
+      search: "",
+      sort: "featured",
+      currency: localStorage.getItem("lilyblue_currency") === "USD" ? "USD" : "INR",
+      usdToInr: 92.4,
+      bag: [],
+      wishlist: [],
+      promoApplied: false,
+      activeProduct: null,
+      selectedSize: "",
+      checkoutStep: 1,
+      paymentMethod: "Razorpay (UPI / QR / Card)",
+      savedAddresses: loadSavedAddresses(),
+      selectedAddressId: "",
+      editingAddressId: "",
+      draftAddress: { label: "Home", name: "", email: "", phone: "", address: "" }
+    };
+
+    if (state.savedAddresses.length) {
+      state.selectedAddressId = state.savedAddresses[0].id;
+      state.draftAddress = { ...state.savedAddresses[0] };
+    }
+
+    function loadSavedAddresses() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(ADDRESS_KEY) || '[]');
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function saveAddressesToStorage() {
+      localStorage.setItem(ADDRESS_KEY, JSON.stringify(state.savedAddresses));
+    }
+
+    function loadTrackedOrderCodes() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(ORDER_CODES_KEY) || '[]');
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function saveTrackedOrderCode(code) {
+      const upper = String(code || '').trim().toUpperCase();
+      if (!upper) return;
+      const list = loadTrackedOrderCodes();
+      if (!list.includes(upper)) {
+        list.unshift(upper);
+        localStorage.setItem(ORDER_CODES_KEY, JSON.stringify(list.slice(0, 25)));
+      }
+    }
+
+    const grid = document.getElementById("productGrid");
+    const searchInput = document.getElementById("searchInput");
+    const searchDropdown = document.getElementById("searchDropdown");
+
+    function esc(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function convertAmount(inrAmount) {
+      if (state.currency === "USD") {
+        return Number((Number(inrAmount) / state.usdToInr).toFixed(2));
+      }
+      return Math.round(Number(inrAmount));
+    }
+
+    function formatMoney(amount, currency = state.currency) {
+      if (currency === "USD") {
+        return "$" + Number(amount).toLocaleString("en-US", {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2
+        });
+      }
+      return "₹" + Math.round(Number(amount)).toLocaleString("en-IN");
+    }
+
+    function formatPrice(inrAmount) {
+      return formatMoney(convertAmount(inrAmount), state.currency);
+    }
+
+    function editDistance(a, b) {
+      const dp = Array.from({ length: a.length + 1 }, (_, i) => [i]);
+      for (let j = 1; j <= b.length; j++) dp[0][j] = j;
+      for (let i = 1; i <= a.length; i++) {
+        for (let j = 1; j <= b.length; j++) {
+          const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+          dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + cost);
+        }
+      }
+      return dp[a.length][b.length];
+    }
+
+    function matchesSearch(product, rawQuery) {
+      const q = rawQuery.trim().toLowerCase();
+      if (!q) return true;
+      const haystack = `${product.name || ""} ${product.category || ""} ${product.metal || ""} ${product.desc || ""}`.toLowerCase();
+      if (haystack.includes(q)) return true;
+      const words = haystack.split(/[^a-z0-9]+/).filter(Boolean);
+      const queryTokens = q.split(/[^a-z0-9]+/).filter(Boolean);
+      return queryTokens.every(token => {
+        if (haystack.includes(token)) return true;
+        if (token.length < 4) return false;
+        const maxTypos = token.length >= 7 ? 2 : 1;
+        return words.some(w => Math.abs(w.length - token.length) <= maxTypos && editDistance(token, w) <= maxTypos);
+      });
+    }
+
+    function syncCurrencyButtons() {
+      document.querySelectorAll("#currencyToggle .curr-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.curr === state.currency);
+      });
+    }
+
+    function setCurrency(curr) {
+      state.currency = curr === "USD" ? "USD" : "INR";
+      localStorage.setItem("lilyblue_currency", state.currency);
+      syncCurrencyButtons();
+      updateUI();
+      renderSearchDropdown();
+      if (document.getElementById("checkoutModal").classList.contains("open")) renderCheckoutStep();
+      if (state.activeProduct && document.getElementById("quickModal").classList.contains("open")) {
+        document.getElementById("modalPrice").textContent = formatPrice(state.activeProduct.price);
+      }
+    }
+
+    function renderSVG(shape, metal, size = 120) {
+      const stroke = metal === "Rose Gold" ? "#C58376" : metal === "Sterling Silver" ? "#8E949E" : "#B5892E";
+      const fillLight = metal === "Rose Gold" ? "#E8B7AE" : metal === "Sterling Silver" ? "#D5D9E0" : "#E5C675";
+      if (shape === "ring-diamond" || shape === "signet") {
+        return `<svg width="${size}" height="${size}" viewBox="0 0 120 120" fill="none">
+          <circle cx="60" cy="68" r="32" stroke="${stroke}" stroke-width="7"/>
+          ${shape === "ring-diamond"
+            ? `<polygon points="60,18 72,30 60,42 48,30" fill="#FFFFFF" stroke="${stroke}" stroke-width="2"/>`
+            : `<rect x="46" y="26" width="28" height="14" rx="4" fill="${fillLight}" stroke="${stroke}" stroke-width="2"/>`}
+        </svg>`;
+      }
+      if (shape === "necklace" || shape === "emerald") {
+        return `<svg width="${size}" height="${size}" viewBox="0 0 120 120" fill="none">
+          <path d="M24 26 Q60 92 96 26" stroke="${stroke}" stroke-width="3" fill="none"/>
+          ${shape === "emerald"
+            ? `<rect x="50" y="64" width="20" height="26" rx="3" fill="#2E6F40" stroke="${stroke}" stroke-width="2.5"/>`
+            : `<circle cx="60" cy="72" r="7" fill="#FFFFFF" stroke="${stroke}" stroke-width="2.5"/>`}
+        </svg>`;
+      }
+      if (shape === "earrings" || shape === "hoops") {
+        return `<svg width="${size}" height="${size}" viewBox="0 0 120 120" fill="none">
+          <circle cx="42" cy="48" r="16" stroke="${stroke}" stroke-width="4.5"/>
+          <circle cx="78" cy="48" r="16" stroke="${stroke}" stroke-width="4.5"/>
+          ${shape === "earrings"
+            ? `<circle cx="42" cy="76" r="10" fill="#FAF6F0" stroke="${stroke}" stroke-width="2"/><circle cx="78" cy="76" r="10" fill="#FAF6F0" stroke="${stroke}" stroke-width="2"/>`
+            : ``}
+        </svg>`;
+      }
+      return `<svg width="${size}" height="${size}" viewBox="0 0 120 120" fill="none">
+        <ellipse cx="60" cy="62" rx="38" ry="26" stroke="${stroke}" stroke-width="6"/>
+        <circle cx="42" cy="38" r="4" fill="#FFFFFF" stroke="${stroke}" stroke-width="1.5"/>
+        <circle cx="60" cy="36" r="4" fill="#FFFFFF" stroke="${stroke}" stroke-width="1.5"/>
+        <circle cx="78" cy="38" r="4" fill="#FFFFFF" stroke="${stroke}" stroke-width="1.5"/>
+      </svg>`;
+    }
+
+    function renderMedia(item, size = 130, cls = "product-photo") {
+      if (item.imageUrl && /^https?:\/\//i.test(item.imageUrl)) {
+        return `<img src="${esc(item.imageUrl)}" alt="${esc(item.name)}" class="${cls}" loading="lazy" />`;
+      }
+      return renderSVG(item.shape || "ring-diamond", item.metal || "18k Gold", size);
+    }
+
+    function renderSearchDropdown() {
+      const q = state.search.trim();
+      if (!q) {
+        searchDropdown.classList.remove("open");
+        searchDropdown.innerHTML = "";
+        return;
+      }
+      const matches = PRODUCTS.filter(p => matchesSearch(p, q)).slice(0, 6);
+      if (!matches.length) {
+        searchDropdown.innerHTML = `<div class="search-empty">No pieces found for "${esc(q)}"</div>`;
+      } else {
+        searchDropdown.innerHTML = matches.map(p => `
+          <div class="search-item" onclick="selectSearchResult(${p.id})">
+            <div>${renderMedia(p, 40, "search-thumb")}</div>
+            <div class="search-info">
+              <div class="search-title">${esc(p.name)}</div>
+              <div class="search-sub">${esc(p.category)} &bull; ${esc(p.metal)}</div>
+            </div>
+            <div class="search-price">${formatPrice(p.price)}</div>
+          </div>
+        `).join("");
+      }
+      searchDropdown.classList.add("open");
+    }
+
+    function selectSearchResult(id) {
+      searchDropdown.classList.remove("open");
+      openQuickView(id);
+    }
+
+    async function initStore() {
+      syncCurrencyButtons();
+      grid.innerHTML = `<div class="empty-state">Loading collection...</div>`;
+      try {
+        const cfgRes = await fetch("/api/config").catch(() => null);
+        if (cfgRes && cfgRes.ok) {
+          const cfg = await cfgRes.json().catch(() => ({}));
+          if (cfg.usdToInr) state.usdToInr = Number(cfg.usdToInr) || state.usdToInr;
+          if (cfg.heroImageUrl) {
+            const heroImg = document.getElementById("heroPhotoImg");
+            if (heroImg) heroImg.src = cfg.heroImageUrl;
+          }
+        }
+        const prodRes = await fetch("/api/products");
+        if (!prodRes.ok) throw new Error(`API returned ${prodRes.status}`);
+        const data = await prodRes.json();
+        PRODUCTS = Array.isArray(data) ? data : [];
+        catalogError = "";
+      } catch (err) {
+        PRODUCTS = [];
+        catalogError = `Could not load products from /api/products (${err.message}).`;
+      }
+      updateUI();
+      await fetchCustomerOrders();
+    }
+
+    function renderProducts() {
+      if (catalogError) {
+        grid.innerHTML = `<div class="empty-state error">${esc(catalogError)} <button class="btn-add" onclick="initStore()">Retry</button></div>`;
+        return;
+      }
+      const targetCat = state.category.toLowerCase();
+      const targetMetal = state.metal.toLowerCase();
+      let list = PRODUCTS.filter(p => {
+        const cat = String(p.category || "").toLowerCase();
+        const metal = String(p.metal || "").toLowerCase();
+        return (targetCat === "all" || cat === targetCat) &&
+               (targetMetal === "all" || metal === targetMetal) &&
+               matchesSearch(p, state.search);
+      });
+      if (state.sort === "low") list.sort((a, b) => Number(a.price) - Number(b.price));
+      if (state.sort === "high") list.sort((a, b) => Number(b.price) - Number(a.price));
+
+      if (!list.length) {
+        const label = state.category === "All" ? "your current filter" : `"${state.category}"`;
+        grid.innerHTML = `<div class="empty-state">No jewelry pieces found for ${esc(label)}. <button class="btn-add" onclick="resetFilters()">Show All Pieces</button></div>`;
+        return;
+      }
+
+      grid.innerHTML = list.map(p => {
+        const wished = state.wishlist.includes(p.id);
+        return `
+          <article class="card">
+            <div class="card-visual" onclick="openQuickView(${p.id})">
+              ${p.tag ? `<span class="tag">${esc(p.tag)}</span>` : ""}
+              <button class="wish-btn ${wished ? "saved" : ""}" onclick="event.stopPropagation(); toggleWish(${p.id})" title="Save to Wishlist">
+                ${wished ? "&#9829;" : "&#9825;"}
+              </button>
+              ${renderMedia(p, 130, "product-photo")}
+            </div>
+            <div class="card-body">
+              <div class="card-meta">${esc(p.metal)} &bull; ${esc(p.category)}</div>
+              <div class="card-title" onclick="openQuickView(${p.id})">${esc(p.name)}</div>
+              <div class="card-footer">
+                <span class="price">${formatPrice(p.price)}</span>
+                <button class="btn-add" onclick="addDefaultToBag(${p.id})">Add to Bag</button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function resetFilters() {
+      state.category = "All";
+      state.metal = "All";
+      state.search = "";
+      searchInput.value = "";
+      document.querySelectorAll("#catNav button").forEach(b => b.classList.toggle("active", b.dataset.cat === "All"));
+      document.querySelectorAll("#metalFilters .chip").forEach(c => c.classList.toggle("active", c.dataset.metal === "All"));
+      renderProducts();
+    }
+
+    function addDefaultToBag(id) {
+      const p = PRODUCTS.find(x => x.id === id);
+      if (!p) return;
+      const defaultSize = Array.isArray(p.sizes) && p.sizes.length ? p.sizes[0] : "One Size";
+      addToBag(p.id, defaultSize);
+    }
+
+    function addToBag(id, size) {
+      const item = PRODUCTS.find(p => p.id === id);
+      if (!item) return;
+      const existing = state.bag.find(b => b.id === id && b.size === size);
+      if (existing) existing.qty += 1;
+      else state.bag.push({ ...item, size, qty: 1 });
+      updateUI();
+      openDrawer("bagDrawer");
+    }
+
+    function changeQty(index, delta) {
+      state.bag[index].qty += delta;
+      if (state.bag[index].qty <= 0) state.bag.splice(index, 1);
+      updateUI();
+    }
+
+    function toggleWish(id) {
+      const idx = state.wishlist.indexOf(id);
+      if (idx > -1) state.wishlist.splice(idx, 1);
+      else state.wishlist.push(id);
+      updateUI();
+    }
+
+    function getTotals() {
+      const subtotalInr = state.bag.reduce((s, i) => s + i.price * i.qty, 0);
+      const discountInr = state.promoApplied ? Math.round(subtotalInr * 0.1) : 0;
+      const totalInr = subtotalInr - discountInr;
+      const subtotalDisplay = convertAmount(subtotalInr);
+      const discountDisplay = convertAmount(discountInr);
+      const totalDisplay = state.currency === "USD"
+        ? Number((subtotalDisplay - discountDisplay).toFixed(2))
+        : subtotalDisplay - discountDisplay;
+      return { subtotalInr, discountInr, totalInr, subtotalDisplay, discountDisplay, totalDisplay };
+    }
+
+    function updateUI() {
+      renderProducts();
+      document.getElementById("bagCount").textContent = state.bag.reduce((s, i) => s + i.qty, 0);
+      document.getElementById("wishCount").textContent = state.wishlist.length;
+
+      const bagContainer = document.getElementById("bagItems");
+      if (!state.bag.length) {
+        bagContainer.innerHTML = `<p style="color:var(--muted); text-align:center; margin-top:2rem;">Your shopping bag is currently empty.</p>`;
+      } else {
+        bagContainer.innerHTML = state.bag.map((item, idx) => `
+          <div class="bag-item">
+            <div>${renderMedia(item, 54, "bag-thumb")}</div>
+            <div class="bag-item-info">
+              <div class="bag-item-title">${esc(item.name)}</div>
+              <div class="bag-item-sub">${esc(item.metal)} &bull; Size: ${esc(item.size)}</div>
+              <div class="qty-controls">
+                <button onclick="changeQty(${idx}, -1)">-</button>
+                <span>${item.qty}</span>
+                <button onclick="changeQty(${idx}, 1)">+</button>
+              </div>
+            </div>
+            <div style="font-weight:600;">${formatPrice(item.price * item.qty)}</div>
+          </div>
+        `).join("");
+      }
+
+      const { discountInr, subtotalDisplay, discountDisplay, totalDisplay } = getTotals();
+      document.getElementById("subtotalText").textContent = formatMoney(subtotalDisplay);
+      document.getElementById("discountRow").style.display = discountInr > 0 ? "flex" : "none";
+      document.getElementById("discountText").textContent = `-${formatMoney(discountDisplay)}`;
+      document.getElementById("totalText").textContent = formatMoney(totalDisplay);
+
+      const wishContainer = document.getElementById("wishItems");
+      if (!state.wishlist.length) {
+        wishContainer.innerHTML = `<p style="color:var(--muted); text-align:center; margin-top:2rem;">No saved pieces yet.</p>`;
+      } else {
+        wishContainer.innerHTML = state.wishlist.map(id => {
+          const p = PRODUCTS.find(x => x.id === id);
+          if (!p) return "";
+          return `
+            <div class="bag-item">
+              <div>${renderMedia(p, 54, "bag-thumb")}</div>
+              <div class="bag-item-info">
+                <div class="bag-item-title">${esc(p.name)}</div>
+                <div class="bag-item-sub">${formatPrice(p.price)}</div>
+              </div>
+              <button class="btn-add" onclick="addDefaultToBag(${p.id})">Move to Bag</button>
+            </div>
+          `;
+        }).join("");
+      }
+    }
+
+    function openQuickView(id) {
+      const p = PRODUCTS.find(x => x.id === id);
+      if (!p) return;
+      const sizes = Array.isArray(p.sizes) && p.sizes.length ? p.sizes : ["One Size"];
+      state.activeProduct = p;
+      state.selectedSize = sizes[0];
+
+      document.getElementById("modalArt").innerHTML = renderMedia(p, 170, "product-photo");
+      document.getElementById("modalMeta").textContent = `${p.metal} • ${p.category}`;
+      document.getElementById("modalTitle").textContent = p.name;
+      document.getElementById("modalPrice").textContent = formatPrice(p.price);
+      document.getElementById("modalDesc").textContent = p.desc;
+
+      const sizesEl = document.getElementById("modalSizes");
+      sizesEl.innerHTML = sizes.map((s, i) => `
+        <button class="size-pill ${i === 0 ? "active" : ""}" data-size="${esc(s)}">${esc(s)}</button>
+      `).join("");
+      sizesEl.querySelectorAll(".size-pill").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.selectedSize = btn.dataset.size;
+          sizesEl.querySelectorAll(".size-pill").forEach(el => el.classList.remove("active"));
+          btn.classList.add("active");
+        });
+      });
+
+      document.getElementById("overlay").classList.add("open");
+      document.getElementById("quickModal").classList.add("open");
+    }
+
+    function openDrawer(id) {
+      closeAll();
+      document.getElementById("overlay").classList.add("open");
+      document.getElementById(id).classList.add("open");
+    }
+
+    function closeAll() {
+      document.getElementById("overlay").classList.remove("open");
+      document.getElementById("bagDrawer").classList.remove("open");
+      document.getElementById("wishDrawer").classList.remove("open");
+      document.getElementById("ordersDrawer").classList.remove("open");
+      document.getElementById("quickModal").classList.remove("open");
+      document.getElementById("checkoutModal").classList.remove("open");
+    }
+
+    /* Step-by-Step Checkout */
+    function openCheckout(step = 1) {
+      if (!state.bag.length && step !== 4) {
+        return alert("Add at least one piece to your bag before checkout.");
+      }
+      state.checkoutStep = step;
+      closeAll();
+      document.getElementById("overlay").classList.add("open");
+      document.getElementById("checkoutModal").classList.add("open");
+      renderCheckoutStep();
+    }
+
+    function setCheckoutStep(step) {
+      state.checkoutStep = step;
+      renderCheckoutStep();
+    }
+
+    function renderStepper() {
+      document.querySelectorAll("#checkoutStepper .step-pill").forEach(el => {
+        const s = Number(el.dataset.step);
+        el.classList.toggle("active", s === state.checkoutStep);
+        el.classList.toggle("done", s < state.checkoutStep);
+      });
+    }
+
+    function renderCheckoutStep() {
+      renderStepper();
+      const body = document.getElementById("checkoutStepBody");
+      const { discountInr, subtotalDisplay, discountDisplay, totalDisplay } = getTotals();
+
+      if (state.checkoutStep === 1) {
+        body.innerHTML = `
+          <h3 style="font-size:1.45rem; margin-bottom:0.75rem;">Step 1: Shopping Cart</h3>
+          ${state.bag.map((item, idx) => `
+            <div class="bag-item">
+              <div>${renderMedia(item, 52, "bag-thumb")}</div>
+              <div class="bag-item-info">
+                <div class="bag-item-title">${esc(item.name)}</div>
+                <div class="bag-item-sub">${esc(item.metal)} &bull; Size: ${esc(item.size)}</div>
+                <div class="qty-controls">
+                  <button onclick="changeQty(${idx}, -1); renderCheckoutStep();">-</button>
+                  <span>${item.qty}</span>
+                  <button onclick="changeQty(${idx}, 1); renderCheckoutStep();">+</button>
+                </div>
+              </div>
+              <div style="font-weight:600;">${formatPrice(item.price * item.qty)}</div>
+            </div>
+          `).join("")}
+          <div class="review-box" style="margin-top:0.85rem;">
+            <div class="summary-line"><span>Subtotal</span><span>${formatMoney(subtotalDisplay)}</span></div>
+            ${discountInr > 0 ? `<div class="summary-line" style="color:#2E7D32;"><span>Discount (10%)</span><span>-${formatMoney(discountDisplay)}</span></div>` : ""}
+            <div class="summary-line"><span>Insured Shipping</span><span>Complimentary</span></div>
+            <div class="summary-total"><span>Total</span><span>${formatMoney(totalDisplay)}</span></div>
+          </div>
+          <div class="checkout-nav">
+            <button class="btn-add" onclick="closeAll()">Continue Shopping</button>
+            <button class="btn-primary" onclick="setCheckoutStep(2)">Next: Delivery Address</button>
+          </div>
+        `;
+        return;
+      }
+
+      if (state.checkoutStep === 2) {
+        const d = state.draftAddress;
+        body.innerHTML = `
+          <h3 style="font-size:1.45rem; margin-bottom:0.65rem;">Step 2: Delivery Address</h3>
+          ${state.savedAddresses.length ? `
+            <div style="margin-bottom:0.85rem;">
+              ${state.savedAddresses.map(addr => `
+                <div class="address-card ${state.selectedAddressId === addr.id ? "selected" : ""}">
+                  <div style="cursor:pointer; flex:1;" onclick="selectSavedAddress('${esc(addr.id)}')">
+                    <strong>${esc(addr.label || "Address")}</strong> &bull; ${esc(addr.name)} (${esc(addr.phone)})<br/>
+                    <span class="bag-item-sub">${esc(addr.email)} &bull; ${esc(addr.address)}</span>
+                  </div>
+                  <button class="btn-add" onclick="editSavedAddress('${esc(addr.id)}')">Edit</button>
+                </div>
+              `).join("")}
+            </div>
+          ` : ""}
+          <form id="addressForm">
+            <div class="field-grid">
+              <div class="field-group">
+                <label>Address Label</label>
+                <input type="text" id="addrLabel" value="${esc(d.label || "Home")}" placeholder="Home / Office" />
+              </div>
+              <div class="field-group">
+                <label>Full Name</label>
+                <input type="text" id="addrName" value="${esc(d.name || "")}" required />
+              </div>
+            </div>
+            <div class="field-grid">
+              <div class="field-group">
+                <label>Email</label>
+                <input type="email" id="addrEmail" value="${esc(d.email || "")}" required />
+              </div>
+              <div class="field-group">
+                <label>Phone Number</label>
+                <input type="tel" id="addrPhone" value="${esc(d.phone || "")}" required />
+              </div>
+            </div>
+            <div class="field-group">
+              <label>Full Delivery Address</label>
+              <textarea id="addrText" rows="3" required placeholder="House No, Street, City, State, PIN">${esc(d.address || "")}</textarea>
+            </div>
+            <div class="checkout-nav">
+              <button type="button" class="btn-add" onclick="setCheckoutStep(1)">Back to Cart</button>
+              <button type="submit" class="btn-primary">Save &amp; Review Order</button>
+            </div>
+          </form>
+        `;
+
+        document.getElementById("addressForm").addEventListener("submit", (e) => {
+          e.preventDefault();
+          const entry = {
+            id: state.editingAddressId || ("addr-" + Date.now()),
+            label: document.getElementById("addrLabel").value.trim() || "Home",
+            name: document.getElementById("addrName").value.trim(),
+            email: document.getElementById("addrEmail").value.trim(),
+            phone: document.getElementById("addrPhone").value.trim(),
+            address: document.getElementById("addrText").value.trim()
+          };
+          const idx = state.savedAddresses.findIndex(a => a.id === entry.id);
+          if (idx > -1) state.savedAddresses[idx] = entry;
+          else state.savedAddresses.unshift(entry);
+          saveAddressesToStorage();
+          state.selectedAddressId = entry.id;
+          state.editingAddressId = "";
+          state.draftAddress = { ...entry };
+          setCheckoutStep(3);
+        });
+        return;
+      }
+
+      if (state.checkoutStep === 3) {
+        const addr = state.draftAddress;
+        body.innerHTML = `
+          <h3 style="font-size:1.45rem; margin-bottom:0.65rem;">Step 3: Order Review &amp; Payment</h3>
+          <div class="review-box">
+            <div style="font-weight:600; margin-bottom:0.35rem;">Delivery To</div>
+            <div class="bag-item-sub">${esc(addr.name)} &bull; ${esc(addr.phone)} &bull; ${esc(addr.email)}</div>
+            <div class="bag-item-sub">${esc(addr.address)}</div>
+          </div>
+          <div class="review-box">
+            <div style="font-weight:600; margin-bottom:0.35rem;">Items (${state.bag.reduce((s, i) => s + i.qty, 0)})</div>
+            ${state.bag.map(i => `
+              <div class="summary-line">
+                <span>${i.qty}x ${esc(i.name)} (${esc(i.size)})</span>
+                <span>${formatPrice(i.price * i.qty)}</span>
+              </div>
+            `).join("")}
+            <div class="summary-line" style="margin-top:0.5rem;"><span>Subtotal</span><span>${formatMoney(subtotalDisplay)}</span></div>
+            ${discountInr > 0 ? `<div class="summary-line" style="color:#2E7D32;"><span>Discount (10%)</span><span>-${formatMoney(discountDisplay)}</span></div>` : ""}
+            <div class="summary-line"><span>Shipping</span><span>Complimentary</span></div>
+            <div class="summary-total"><span>Payable Total</span><span>${formatMoney(totalDisplay)}</span></div>
+          </div>
+          <div style="font-weight:600; font-size:0.88rem; margin-bottom:0.45rem;">Payment Method</div>
+          ${["Razorpay (UPI / QR / Card)", "Cash on Delivery"].map(method => `
+            <label class="payment-option">
+              <input type="radio" name="payMethod" value="${esc(method)}" ${state.paymentMethod === method ? "checked" : ""} onchange="state.paymentMethod = this.value" />
+              <span>${esc(method)}</span>
+            </label>
+          `).join("")}
+          <div id="checkoutError" style="color:#B91C1C; font-size:0.82rem; margin-top:0.4rem;"></div>
+          <div class="checkout-nav">
+            <button type="button" class="btn-add" onclick="setCheckoutStep(2)">Back to Address</button>
+            <button type="button" class="btn-primary" id="placeOrderBtn">Place Order</button>
+          </div>
+        `;
+        document.getElementById("placeOrderBtn").onclick = submitOrder;
+        return;
+      }
+
+      const o = lastConfirmedOrder;
+      body.innerHTML = `
+        <div class="review-box" style="text-align:center; padding:1.5rem;">
+          <div class="eyebrow">Order Confirmed</div>
+          <h3 style="font-size:2rem; margin-bottom:0.35rem;">Thank You, ${esc(o?.customerName || "")}!</h3>
+          <p class="bag-item-sub">Order ID: <strong>${esc(o?.orderId || "")}</strong> &bull; Payment: ${esc(o?.paymentMethod || "")}</p>
+          <p class="bag-item-sub" style="margin-top:0.35rem;">Estimated Delivery Date: <strong>${esc(o?.estimatedDelivery || "")}</strong></p>
+        </div>
+        <div class="checkout-nav">
+          <button class="btn-add" onclick="closeAll()">Continue Browsing</button>
+          <button class="btn-primary" onclick="openDrawer('ordersDrawer'); renderCustomerOrders();">Track Order Status</button>
+        </div>
+      `;
+    }
+
+    function selectSavedAddress(id) {
+      const found = state.savedAddresses.find(a => a.id === id);
+      if (!found) return;
+      state.selectedAddressId = found.id;
+      state.editingAddressId = "";
+      state.draftAddress = { ...found };
+      renderCheckoutStep();
+    }
+
+    function editSavedAddress(id) {
+      const found = state.savedAddresses.find(a => a.id === id);
+      if (!found) return;
+      state.editingAddressId = found.id;
+      state.draftAddress = { ...found };
+      renderCheckoutStep();
+    }
+
+    async function submitOrder() {
+      const btn = document.getElementById("placeOrderBtn");
+      const errEl = document.getElementById("checkoutError");
+      errEl.textContent = "";
+      btn.disabled = true;
+      btn.textContent = "Processing...";
+
+      const payload = {
+        items: state.bag.map(i => ({ id: i.id, size: i.size, qty: i.qty })),
+        promoCode: state.promoApplied ? "LILYBLUE10" : "",
+        currency: state.currency,
+        paymentMethod: state.paymentMethod,
+        customer: state.draftAddress
+      };
+
+      try {
+        if (state.paymentMethod === "Razorpay (UPI / QR / Card)") {
+          if (typeof Razorpay === "undefined") {
+            throw new Error("Razorpay checkout script failed to load.");
+          }
+          const createRes = await fetch("/api/payment/razorpay/create", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+          const rzpData = await createRes.json();
+          if (!createRes.ok) throw new Error(rzpData.error || "Could not start Razorpay.");
+
+          const rzp = new Razorpay({
+            key: rzpData.keyId,
+            amount: rzpData.amount,
+            currency: rzpData.currency,
+            name: "LILYBLUE Fine Jewelry",
+            description: "Order Payment",
+            order_id: rzpData.razorpayOrderId,
+            prefill: {
+              name: state.draftAddress.name,
+              email: state.draftAddress.email,
+              contact: state.draftAddress.phone
+            },
+            theme: { color: "#B5892E" },
+            modal: {
+              ondismiss: function () {
+                btn.disabled = false;
+                btn.textContent = "Place Order";
+              }
+            },
+            handler: async function (response) {
+              try {
+                const verifyRes = await fetch("/api/payment/razorpay/verify", {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({ ...payload, ...response })
+                });
+                const order = await verifyRes.json();
+                if (!verifyRes.ok) throw new Error(order.error || "Verification failed.");
+
+                lastConfirmedOrder = order;
+                saveTrackedOrderCode(order.orderId);
+                state.bag = [];
+                state.promoApplied = false;
+                document.getElementById("promoInput").value = "";
+                updateUI();
+                await fetchCustomerOrders();
+                setCheckoutStep(4);
+              } catch (vErr) {
+                errEl.textContent = vErr.message;
+              } finally {
+                btn.disabled = false;
+                btn.textContent = "Place Order";
+              }
+            }
+          });
+          rzp.on("payment.failed", (resp) => {
+            errEl.textContent = resp.error?.description || "Payment failed.";
+            btn.disabled = false;
+            btn.textContent = "Place Order";
+          });
+          rzp.open();
+          return;
+        }
+
+        const res = await fetch("/api/orders", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        const order = await res.json();
+        if (!res.ok) throw new Error(order.error || "Order placement failed.");
+
+        lastConfirmedOrder = order;
+        saveTrackedOrderCode(order.orderId);
+        state.bag = [];
+        state.promoApplied = false;
+        document.getElementById("promoInput").value = "";
+        updateUI();
+        await fetchCustomerOrders();
+        setCheckoutStep(4);
+      } catch (err) {
+        errEl.textContent = err.message;
+      } finally {
+        if (state.paymentMethod !== "Razorpay (UPI / QR / Card)") {
+          btn.disabled = false;
+          btn.textContent = "Place Order";
+        }
+      }
+    }
+
+    /* Customer Orders & 5-Stage Tracking */
+    async function fetchCustomerOrders(query = "") {
+      const codes = loadTrackedOrderCodes();
+      const params = new URLSearchParams();
+      if (query.trim()) params.set("q", query.trim());
+      else if (codes.length) params.set("codes", codes.join(","));
+      else {
+        customerOrders = [];
+        renderCustomerOrders();
+        return;
+      }
+
+      try {
+        const res = await fetch(`/api/orders/track?${params.toString()}`);
+        if (res.ok) {
+          customerOrders = await res.json();
+        }
+      } catch (_) {}
+      renderCustomerOrders();
+    }
+
+    function renderCustomerOrders() {
+      const current = customerOrders.filter(o => o.status !== "Delivered" && o.status !== "Cancelled");
+      const previous = customerOrders.filter(o => o.status === "Delivered" || o.status === "Cancelled");
+      document.getElementById("ordersCount").textContent = current.length;
+
+      const list = activeOrderTab === "current" ? current : previous;
+      const el = document.getElementById("ordersDrawerList");
+
+      if (!list.length) {
+        el.innerHTML = `<p style="color:var(--muted); text-align:center; margin-top:1.5rem;">No ${activeOrderTab} orders found. Place an order or search by Order ID / email / phone.</p>`;
+        return;
+      }
+
+      el.innerHTML = list.map(o => {
+        const stageIdx = TRACK_STAGES.indexOf(o.status);
+        return `
+          <div class="order-track-card">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <strong>${esc(o.orderId)}</strong>
+              <span class="bag-item-sub">${esc(o.status)}</span>
+            </div>
+            <div class="bag-item-sub">${(o.items || []).map(i => `${i.qty}x ${esc(i.name)}`).join(", ")}</div>
+            <div class="track-steps">
+              ${TRACK_STAGES.map((st, idx) => `
+                <div class="track-step ${idx < stageIdx ? "done" : idx === stageIdx ? "active" : ""}">${esc(st)}</div>
+              `).join("")}
+            </div>
+            <div class="bag-item-sub">Est. Delivery: <strong>${esc(o.estimatedDelivery || "Within 5 days")}</strong> &bull; Total: <strong>${formatMoney(o.total, o.currency || "INR")}</strong></div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    document.querySelectorAll("#currencyToggle .curr-btn").forEach(btn => btn.addEventListener("click", () => setCurrency(btn.dataset.curr)));
+    document.querySelectorAll("#catNav button").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#catNav button").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.category = btn.dataset.cat;
+        renderProducts();
+        document.getElementById("catalog").scrollIntoView({ behavior: "smooth", block: "nearest" });
+      });
+    });
+    document.querySelectorAll("#metalFilters .chip").forEach(chip => {
+      chip.addEventListener("click", () => {
+        document.querySelectorAll("#metalFilters .chip").forEach(c => c.classList.remove("active"));
+        chip.classList.add("active");
+        state.metal = chip.dataset.metal;
+        renderProducts();
+      });
+    });
+
+    searchInput.addEventListener("input", e => { state.search = e.target.value; renderProducts(); renderSearchDropdown(); });
+    searchInput.addEventListener("focus", () => { if (state.search.trim()) renderSearchDropdown(); });
+    searchInput.addEventListener("keydown", e => {
+      if (e.key === "Enter") { e.preventDefault(); searchDropdown.classList.remove("open"); document.getElementById("catalog").scrollIntoView({ behavior: "smooth" }); }
+      if (e.key === "Escape") searchDropdown.classList.remove("open");
+    });
+    document.addEventListener("click", e => { if (!e.target.closest(".search-box")) searchDropdown.classList.remove("open"); });
+    document.getElementById("sortSelect").addEventListener("change", e => { state.sort = e.target.value; renderProducts(); });
+
+    document.getElementById("openBagBtn").onclick = () => openDrawer("bagDrawer");
+    document.getElementById("openWishBtn").onclick = () => openDrawer("wishDrawer");
+    document.getElementById("openOrdersBtn").onclick = () => { openDrawer("ordersDrawer"); fetchCustomerOrders(); };
+    document.getElementById("closeBagBtn").onclick = closeAll;
+    document.getElementById("closeWishBtn").onclick = closeAll;
+    document.getElementById("closeOrdersBtn").onclick = closeAll;
+    document.getElementById("closeModalBtn").onclick = closeAll;
+    document.getElementById("closeCheckoutBtn").onclick = closeAll;
+    document.getElementById("overlay").onclick = closeAll;
+
+    document.querySelectorAll(".order-tabs .chip").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".order-tabs .chip").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        activeOrderTab = btn.dataset.otab;
+        renderCustomerOrders();
+      });
+    });
+
+    document.getElementById("trackSearchBtn").onclick = () => {
+      fetchCustomerOrders(document.getElementById("trackQueryInput").value);
+    };
+
+    document.getElementById("modalAddBtn").onclick = () => {
+      if (state.activeProduct) addToBag(state.activeProduct.id, state.selectedSize);
+    };
+
+    document.getElementById("applyPromoBtn").onclick = () => {
+      const code = document.getElementById("promoInput").value.trim().toUpperCase();
+      if (code === "LILYBLUE10" || code === "AURELIA10") {
+        state.promoApplied = true;
+        updateUI();
+      } else {
+        alert("Try promo code: LILYBLUE10");
+      }
+    };
+
+    document.getElementById("startCheckoutBtn").onclick = () => openCheckout(1);
+
+    initStore();
+  </script>
+</body>
+</html>
