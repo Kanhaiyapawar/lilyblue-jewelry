@@ -44,11 +44,6 @@
       min-height: 1.1rem;
       margin-top: 0.4rem;
     }
-    .auth-user-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.4rem;
-    }
   </style>
 </head>
 <body>
@@ -412,7 +407,6 @@
       }
     }
 
-    /* Auth Helpers */
     function syncAuthUI() {
       const openAuthBtn = document.getElementById("openAuthBtn");
       const logoutBtn = document.getElementById("logoutBtn");
@@ -760,7 +754,6 @@
       document.getElementById("checkoutModal").classList.remove("open");
     }
 
-    /* Step-by-Step Checkout */
     function openCheckout(step = 1) {
       if (!state.bag.length && step !== 4) {
         return alert("Add at least one piece to your bag before checkout.");
@@ -1096,7 +1089,6 @@
       }
     }
 
-    /* Customer Orders & 5-Stage Tracking */
     async function fetchCustomerOrders(query = "") {
       if (!query.trim() && currentUser) {
         try {
@@ -1161,7 +1153,6 @@
       }).join("");
     }
 
-    /* Event Listeners */
     document.querySelectorAll(".auth-tab").forEach(btn => {
       btn.addEventListener("click", () => setAuthMode(btn.dataset.authMode));
     });
